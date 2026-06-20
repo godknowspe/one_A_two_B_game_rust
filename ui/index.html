@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🕵️‍♂️ 1A2B 邏輯小偵探訓練營 🕵️‍♀️</title>
+    <!-- Google Fonts: Fredoka & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Noto+Sans+TC:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --primary-light: #a29bfe;
+            --secondary: #fd79a8;
+            --success: #00b894;
+            --success-bg: #e6fcf5;
+            --warning: #e17055;
+            --warning-bg: #fff5f5;
+            --info: #0984e3;
+            --info-bg: #edf7ff;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-main: #2d3436;
+            --text-muted: #636e72;
+            --border-radius: 25px;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            margin-top: 10px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* Screen Wrapper */
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 1000px;
+            animation: fadeIn 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+        }
+
+        .screen.active {
+            display: grid;
+        }
+
+        #selection-screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mode Selection Styles */
+        .mode-container {
+            display: flex;
+            gap: 30px;
+            width: 100%;
+            max-width: 800px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 650px) {
+            .mode-container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        .mode-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 40px 25px;
+            flex: 1;
+            max-width: 350px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(108, 92, 231, 0.15);
+            border-color: var(--primary-light);
+        }
+
+        .mode-icon {
+            font-size: 4.5rem;
+            animation: float 3s infinite ease-in-out;
+            user-select: none;
+        }
+
+        .mode-card.mode-3 .mode-icon {
+            animation-delay: 0.5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .mode-card h3 {
+            font-size: 1.5rem;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .mode-badge {
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        .mode-card.mode-3 .mode-badge {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .mode-card.mode-4 .mode-badge {
+            background: var(--info-bg);
+            color: var(--info);
+        }
+
+        .mode-card p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* Game Layout Screen */
+        #game-screen {
+            grid-template-columns: 1.2fr 1.0fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 850px) {
+            #game-screen {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Glassmorphism Cards */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px dashed rgba(108, 92, 231, 0.15);
+            padding-bottom: 10px;
+        }
+
+        /* Game Actions */
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .btn {
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #5b4bc4 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary-light);
+        }
+
+        .btn-secondary:hover {
+            background: #f1f0ff;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #dfe6e9;
+            color: #b2bec3;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            border-color: transparent;
+        }
+
+        /* Guess Input Styling */
+        .guess-input-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .digit-inputs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .digit-box {
+            width: 60px;
+            height: 70px;
+            border: 3px solid #dfe6e9;
+            border-radius: 15px;
+            font-size: 2.2rem;
+            font-weight: 700;
+            text-align: center;
+            line-height: 64px;
+            background: white;
+            color: var(--text-main);
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .digit-box.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(108, 92, 231, 0.2);
+            transform: scale(1.05);
+        }
+
+        .digit-box.filled {
+            background: #f1f0ff;
+            border-color: var(--primary-light);
+        }
+
+        /* Hidden standard input */
+        #hidden-input {
+            position: absolute;
+            opacity: 0;
+            z-index: -1;
+        }
+
+        /* Keypad */
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 380px;
+            margin-bottom: 15px;
+        }
+
+        .key {
+            background: white;
+            border: 2px solid #dfe6e9;
+            border-radius: 12px;
+            height: 50px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            font-family: inherit;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .key:hover:not(:disabled) {
+            border-color: var(--primary-light);
+            background: #f8f7ff;
+            transform: scale(1.05);
+        }
+
+        .key:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .key:disabled {
+            background: #f2f2f2;
+            color: #d1d8e0;
+            border-color: #f2f2f2;
+            cursor: not-allowed;
+        }
+
+        .key-action {
+            grid-column: span 2;
+            font-size: 1.1rem;
+            background: #f1f2f6;
+        }
+
+        /* Detective Speech Panel */
+        .detective-panel {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 18px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            margin-top: 10px;
+            border-left: 6px solid var(--primary);
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.02);
+            min-height: 110px;
+            transition: var(--transition);
+        }
+
+        .detective-panel.valid {
+            border-left-color: var(--success);
+            background-color: var(--success-bg);
+        }
+
+        .detective-panel.contradictory {
+            border-left-color: var(--warning);
+            background-color: var(--warning-bg);
+        }
+
+        .detective-panel.info {
+            border-left-color: var(--info);
+            background-color: var(--info-bg);
+        }
+
+        .detective-avatar {
+            font-size: 2.8rem;
+            animation: bounce 2s infinite ease-in-out;
+            user-select: none;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .detective-bubble {
+            flex: 1;
+            font-size: 1.02rem;
+            line-height: 1.6;
+            color: var(--text-main);
+            font-weight: 500;
+            white-space: pre-line;
+        }
+
+        .detective-bubble .highlight {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Deduction Board */
+        .deduction-board {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .remaining-gauge {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .gauge-text {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .gauge-bar-outer {
+            height: 14px;
+            background: #dfe6e9;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .gauge-bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-light) 0%, var(--primary) 100%);
+            width: 100%;
+            border-radius: 10px;
+            transition: width 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .digits-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .digit-badge {
+            height: 52px;
+            border-radius: 15px;
+            background: white;
+            border: 2px solid #dfe6e9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            position: relative;
+            transition: var(--transition);
+            user-select: none;
+        }
+
+        /* Digit Badge States */
+        .digit-badge.possible {
+            background: white;
+            border-color: #d1d8e0;
+            color: var(--text-main);
+        }
+
+        .digit-badge.eliminated {
+            background: #ffe5e5;
+            border-color: #ff7675;
+            color: #d63031;
+        }
+
+        .digit-badge.eliminated::after {
+            content: "❌";
+            font-size: 0.65rem;
+            position: absolute;
+            top: 2px;
+            right: 4px;
+        }
+
+        .digit-badge.confirmed {
+            background: #e6fcf5;
+            border-color: #20bf6b;
+            color: #20bf6b;
+            box-shadow: 0 0 8px rgba(32, 191, 107, 0.25);
+        }
+
+        .digit-badge.confirmed::after {
+            content: "⭐";
+            font-size: 0.7rem;
+            position: absolute;
+            top: 2px;
+            right: 4px;
+        }
+
+        .digit-badge-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 1px;
+            font-weight: 700;
+        }
+
+        .digit-badge.eliminated .digit-badge-label {
+            color: #ff7675;
+        }
+
+        .digit-badge.confirmed .digit-badge-label {
+            color: #20bf6b;
+        }
+
+        /* Lock display */
+        .locks-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px dashed #d1d8e0;
+            gap: 10px;
+        }
+
+        .lock-slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .lock-slot-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .lock-slot-val {
+            font-size: 1.4rem;
+            font-weight: 700;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: #eceff1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .lock-slot-val.locked {
+            background: #e6fcf5;
+            color: #20bf6b;
+            border: 2px solid #20bf6b;
+        }
+
+        /* History List */
+        .history-list {
+            margin-top: 20px;
+            max-height: 250px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 5px;
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .history-list::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.02);
+            border-radius: 10px;
+        }
+        .history-list::-webkit-scrollbar-thumb {
+            background: rgba(108, 92, 231, 0.2);
+            border-radius: 10px;
+        }
+        .history-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(108, 92, 231, 0.4);
+        }
+
+        .history-item {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.01);
+            animation: slideIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .history-num {
+            font-size: 0.95rem;
+            color: white;
+            background: var(--primary-light);
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .history-guess {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: var(--text-main);
+            margin-left: 10px;
+            flex: 1;
+        }
+
+        .history-result {
+            display: flex;
+            gap: 6px;
+        }
+
+        .badge-ab {
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: white;
+            min-width: 48px;
+            text-align: center;
+        }
+
+        .badge-a {
+            background-color: var(--success);
+            box-shadow: 0 3px 8px rgba(0, 184, 148, 0.2);
+        }
+
+        .badge-b {
+            background-color: var(--info);
+            box-shadow: 0 3px 8px rgba(9, 132, 227, 0.2);
+        }
+
+        /* Success Overlay */
+        .win-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(108, 92, 231, 0.3);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .win-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .win-card {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            transform: scale(0.8);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .win-overlay.active .win-card {
+            transform: scale(1);
+        }
+
+        .win-emoji {
+            font-size: 5rem;
+            margin-bottom: 15px;
+            animation: bounce 1.5s infinite ease-in-out;
+        }
+
+        .win-title {
+            font-size: 2rem;
+            color: var(--success);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .win-text {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .win-text strong {
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        /* Audio Toggle */
+        .audio-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border: 2px solid #dfe6e9;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            z-index: 50;
+        }
+
+        .audio-toggle:hover {
+            transform: scale(1.1);
+            border-color: var(--primary-light);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🕵️‍♂️ 1A2B 邏輯小偵探 🕵️‍♀️</h1>
+        <p>跟著小偵探一起訓練大腦，找出神秘程式的密碼吧！</p>
+    </header>
+
+    <!-- SCREEN 1: MODE SELECTION SCREEN -->
+    <div class="screen active" id="selection-screen">
+        <div class="mode-container">
+            <!-- 3 Digit Card -->
+            <div class="mode-card mode-3" onclick="selectGameMode(3)">
+                <div class="mode-icon">🦉</div>
+                <h3>3 位數邏輯特訓</h3>
+                <span class="mode-badge">數字 1-9 (較簡單)</span>
+                <p>共有 504 種排列組合。不包含數字 0，非常適合邏輯訓練入門的初學者與小偵探！</p>
+            </div>
+            
+            <!-- 4 Digit Card -->
+            <div class="mode-card mode-4" onclick="selectGameMode(4)">
+                <div class="mode-icon">🕵️‍♂️</div>
+                <h3>4 位數標準探險</h3>
+                <span class="mode-badge">數字 0-9 (標準)</span>
+                <p>共有 5040 種排列組合。包含數字 0，經典標準難度，考驗全面推理與邏輯矛盾的拆解！</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: GAME SCREEN -->
+    <div class="screen" id="game-screen">
+        <!-- LEFT COLUMN: Main Game Console -->
+        <div class="card">
+            <div class="card-title">
+                <span>🎮 偵探控制台</span>
+            </div>
+            
+            <div class="actions">
+                <button class="btn btn-secondary" id="btn-back">
+                    <span>⬅️ 換模式</span>
+                </button>
+                <button class="btn btn-secondary" id="btn-new-game">
+                    <span>🔄 重開新局</span>
+                </button>
+                <div style="font-size: 0.95rem; font-weight: 700; color: var(--text-muted);" id="difficulty-indicator">
+                    模式：4 位數
+                </div>
+            </div>
+
+            <div class="guess-input-container">
+                <!-- Visual Digit Display (Rendered dynamically) -->
+                <div class="digit-inputs" id="digit-inputs-container">
+                    <!-- Boxes generated dynamically in JS -->
+                </div>
+
+                <!-- Hidden actual text input -->
+                <input type="text" id="hidden-input" maxlength="4" autocomplete="off" inputmode="numeric">
+
+                <!-- Interactive Keypad -->
+                <div class="keypad">
+                    <button class="key num-key" data-val="1">1</button>
+                    <button class="key num-key" data-val="2">2</button>
+                    <button class="key num-key" data-val="3">3</button>
+                    <button class="key num-key" data-val="4">4</button>
+                    <button class="key num-key" data-val="5">5</button>
+                    <button class="key num-key" data-val="6">6</button>
+                    <button class="key num-key" data-val="7">7</button>
+                    <button class="key num-key" data-val="8">8</button>
+                    <button class="key num-key" data-val="9">9</button>
+                    <button class="key num-key" data-val="0">0</button>
+                    <button class="key key-action" id="key-clear">清除</button>
+                    <button class="key key-action" id="key-delete">退格</button>
+                    <button class="key btn-primary" id="btn-submit" style="grid-column: span 5; height: 52px; border-radius: 12px; margin-top: 5px; font-size: 1.2rem;" disabled>送出答案 🕵️‍♂️</button>
+                </div>
+            </div>
+
+            <!-- Detective Bubble Real-time Analysis -->
+            <div class="detective-panel info" id="detective-panel">
+                <div class="detective-avatar" id="detective-avatar">🦉</div>
+                <div class="detective-bubble" id="detective-bubble">
+                    正在下載線索中...
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Logic Deduction & History -->
+        <div class="card">
+            <div class="card-title">
+                <span>🧠 邏輯推理看板</span>
+            </div>
+
+            <div class="deduction-board">
+                <!-- Possibility reduction gauge -->
+                <div class="remaining-gauge">
+                    <div class="gauge-text">
+                        <span>符合線索的組合數</span>
+                        <span id="remaining-count">5,040 / 5,040</span>
+                    </div>
+                    <div class="gauge-bar-outer">
+                        <div class="gauge-bar-inner" id="gauge-bar"></div>
+                    </div>
+                </div>
+
+                <!-- Locks (Position locks deduced, Rendered dynamically) -->
+                <div class="locks-container" id="locks-container">
+                    <!-- Lock slots generated dynamically -->
+                </div>
+
+                <!-- Elimination Board (Rendered dynamically) -->
+                <div class="digits-grid" id="digits-board">
+                    <!-- Badges rendered in JS -->
+                </div>
+            </div>
+
+            <!-- Historical Clues -->
+            <div class="card-title" style="margin-top: 25px; border-bottom: 2px dashed rgba(108, 92, 231, 0.15); padding-bottom: 10px;">
+                <span>📜 收集到的線索</span>
+            </div>
+            <div class="history-list" id="history-list">
+                <div style="text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 20px;" id="history-empty">
+                    還沒有線索，快猜一個數字吧！
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Win Modal Popup -->
+    <div class="win-overlay" id="win-overlay">
+        <div class="win-card">
+            <div class="win-emoji">🏆</div>
+            <div class="win-title">太棒了！挑戰成功！</div>
+            <div class="win-text">
+                你成功破解了神秘密碼：<strong id="win-secret-code">----</strong><br>
+                總共花了 <strong id="win-tries">0</strong> 次猜測！<br>
+                你是一位合格的邏輯小偵探囉！🌟
+            </div>
+            <button class="btn btn-primary" id="btn-win-restart" style="width: 100%;">再玩一次 🚀</button>
+        </div>
+    </div>
+
+    <!-- Audio toggle button -->
+    <button class="audio-toggle" id="audio-toggle" title="切換音效">🔊</button>
+
+    <script>
+        // Game Configuration
+        let selectedDigits = 4;
+        let selectedPool = "0123456789";
+        
+        // Game State Variables
+        let currentGuess = "";
+        let gameActive = false;
+        let audioEnabled = true;
+
+        // Tauri invoke helper fallback
+        const invoke = window.__TAURI__ ? window.__TAURI__.core.invoke : async (cmd, args) => {
+            console.warn(`Tauri not available. Mocking command ${cmd} with args`, args);
+            return {};
+        };
+
+        // Elements
+        let digitBoxes = [];
+        const hiddenInput = document.getElementById("hidden-input");
+        const btnSubmit = document.getElementById("btn-submit");
+        const btnNewGame = document.getElementById("btn-new-game");
+        const btnBack = document.getElementById("btn-back");
+        const detectivePanel = document.getElementById("detective-panel");
+        const detectiveAvatar = document.getElementById("detective-avatar");
+        const detectiveBubble = document.getElementById("detective-bubble");
+        const remainingCountSpan = document.getElementById("remaining-count");
+        const gaugeBar = document.getElementById("gauge-bar");
+        const digitsBoard = document.getElementById("digits-board");
+        const historyList = document.getElementById("history-list");
+        const historyEmpty = document.getElementById("history-empty");
+        const winOverlay = document.getElementById("win-overlay");
+        const winSecretCode = document.getElementById("win-secret-code");
+        const winTries = document.getElementById("win-tries");
+        const btnWinRestart = document.getElementById("btn-win-restart");
+        const audioToggle = document.getElementById("audio-toggle");
+
+        // Synthesize Sound Effects
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!audioEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const now = audioCtx.currentTime;
+                
+                if (type === 'click') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.exponentialRampToValueAtTime(80, now + 0.1);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } 
+                else if (type === 'success') {
+                    const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                        gain.gain.setValueAtTime(0, now + idx * 0.08);
+                        gain.gain.linearRampToValueAtTime(0.15, now + idx * 0.08 + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.08 + 0.3);
+                        osc.start(now + idx * 0.08);
+                        osc.stop(now + idx * 0.08 + 0.3);
+                    });
+                } 
+                else if (type === 'warning') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(120, now);
+                    osc.frequency.linearRampToValueAtTime(90, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } 
+                else if (type === 'win') {
+                    const winNotes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+                    winNotes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+                        gain.gain.setValueAtTime(0, now + idx * 0.09);
+                        gain.gain.linearRampToValueAtTime(0.2, now + idx * 0.09 + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.09 + 0.4);
+                        osc.start(now + idx * 0.09);
+                        osc.stop(now + idx * 0.09 + 0.4);
+                    });
+                }
+            } catch (e) {
+                console.error("Audio playback error:", e);
+            }
+        }
+
+        // Mode selection screen trigger
+        function selectGameMode(digits) {
+            selectedDigits = digits;
+            selectedPool = (digits === 3) ? "123456789" : "0123456789";
+            
+            // Toggle screen displays
+            document.getElementById("selection-screen").classList.remove("active");
+            document.getElementById("game-screen").classList.add("active");
+            
+            // Render UI containers dynamically
+            renderInputBoxesContainer();
+            renderLockSlotsContainer();
+            renderDigitsBoard();
+            configureKeypad();
+            
+            // Adjust input max length
+            hiddenInput.setAttribute("maxlength", selectedDigits);
+            
+            // Start the actual game session on the server
+            startNewGame();
+        }
+
+        function goBackToSelection() {
+            gameActive = false;
+            document.getElementById("game-screen").classList.remove("active");
+            document.getElementById("selection-screen").classList.add("active");
+            playSound('click');
+        }
+
+        // Render input boxes
+        function renderInputBoxesContainer() {
+            const container = document.getElementById("digit-inputs-container");
+            container.innerHTML = "";
+            for (let i = 0; i < selectedDigits; i++) {
+                const box = document.createElement("div");
+                box.className = "digit-box";
+                box.setAttribute("data-index", i);
+                container.appendChild(box);
+            }
+            digitBoxes = document.querySelectorAll(".digit-box");
+            
+            // Re-bind click listener to focus hidden input
+            digitBoxes.forEach(box => {
+                box.addEventListener("click", () => hiddenInput.focus());
+            });
+        }
+
+        // Render lock slots
+        function renderLockSlotsContainer() {
+            const container = document.getElementById("locks-container");
+            container.innerHTML = "";
+            for (let i = 0; i < selectedDigits; i++) {
+                const slot = document.createElement("div");
+                slot.className = "lock-slot";
+                slot.innerHTML = `
+                    <span class="lock-slot-label">第${i+1}位</span>
+                    <span class="lock-slot-val" id="lock-${i}">?</span>
+                `;
+                container.appendChild(slot);
+            }
+        }
+
+        // Initialize Board Digit Badges based on active pool
+        function renderDigitsBoard() {
+            digitsBoard.innerHTML = "";
+            const poolArray = Array.from(selectedPool);
+            poolArray.forEach(d => {
+                const badge = document.createElement("div");
+                badge.className = "digit-badge possible";
+                badge.id = `digit-${d}`;
+                badge.innerHTML = `
+                    <span>${d}</span>
+                    <span class="digit-badge-label">未知</span>
+                `;
+                digitsBoard.appendChild(badge);
+            });
+        }
+
+        // Configure keypad display
+        function configureKeypad() {
+            const zeroKey = document.querySelector('.num-key[data-val="0"]');
+            if (zeroKey) {
+                if (selectedPool.includes("0")) {
+                    zeroKey.style.display = "flex";
+                } else {
+                    zeroKey.style.display = "none";
+                }
+            }
+        }
+
+        // Update Digit UI Status from API response
+        function updateDeductionUI(deduction) {
+            const states = deduction.digit_states;
+            const probs = deduction.digit_probabilities || {};
+            const locks = deduction.position_locks;
+            const remaining = deduction.remaining_count;
+            
+            const maxPermutations = (selectedDigits === 3) ? 504 : 5040;
+
+            // 1. Update Remaining Possibilities Gauge
+            remainingCountSpan.innerText = `${remaining.toLocaleString()} / ${maxPermutations.toLocaleString()}`;
+            const percentage = (remaining / maxPermutations) * 100;
+            gaugeBar.style.width = `${percentage}%`;
+
+            // 2. Update badging states and show probabilities
+            const poolArray = Array.from(selectedPool);
+            poolArray.forEach(d => {
+                const badge = document.getElementById(`digit-${d}`);
+                if (!badge) return;
+
+                const state = states[d];
+                const prob = probs[d] !== undefined ? probs[d] : 50;
+                badge.className = "digit-badge " + (state || "possible");
+                
+                const labelEl = badge.querySelector(".digit-badge-label");
+                if (labelEl) {
+                    labelEl.innerText = `${prob}%`;
+                }
+            });
+
+            // 3. Update Position Lock display
+            for (let i = 0; i < selectedDigits; i++) {
+                const lockSlot = document.getElementById(`lock-${i}`);
+                if (!lockSlot) continue;
+                
+                if (locks[i] !== null && locks[i] !== undefined) {
+                    lockSlot.innerText = locks[i];
+                    lockSlot.className = "lock-slot-val locked";
+                } else {
+                    lockSlot.innerText = "?";
+                    lockSlot.className = "lock-slot-val";
+                }
+            }
+        }
+
+        // Real-time Guess Analyzer
+        async function analyzeCurrentInput() {
+            if (!gameActive) return;
+
+            try {
+                const data = await invoke("analyze_guess", { guess: currentGuess });
+                const analysis = data.analysis;
+                
+                // Update UI classes
+                let panelClass = "info";
+                if (analysis.status === "valid") panelClass = "valid";
+                else if (analysis.status === "warning" || analysis.status === "error") panelClass = "contradictory";
+                
+                detectivePanel.className = "detective-panel " + panelClass;
+                
+                if (analysis.status === "valid") {
+                    detectiveAvatar.innerText = "🦉";
+                    detectiveBubble.innerHTML = analysis.reason;
+                    btnSubmit.disabled = false;
+                } 
+                else if (analysis.status === "exploratory") {
+                    detectiveAvatar.innerText = "🦉";
+                    detectiveBubble.innerHTML = analysis.reason;
+                    btnSubmit.disabled = false;
+                }
+                else if (analysis.status === "warning") {
+                    detectiveAvatar.innerText = "🦊";
+                    detectiveBubble.innerHTML = analysis.reason;
+                    btnSubmit.disabled = false;
+                    if (currentGuess.length === selectedDigits) {
+                        playSound('warning');
+                    }
+                }
+                else {
+                    // Incomplete or simple validation error
+                    detectiveAvatar.innerText = (analysis.status === "error") ? "🦊" : "🦉";
+                    detectiveBubble.innerHTML = analysis.reason;
+                    btnSubmit.disabled = true;
+                }
+            } catch (err) {
+                console.error("Analysis failed:", err);
+            }
+        }
+
+        // Submit guess to the backend
+        async function submitGuess() {
+            if (!gameActive || currentGuess.length !== selectedDigits) return;
+            
+            try {
+                const data = await invoke("submit_guess", { guess: currentGuess });
+
+                // Add clue to history list
+                addHistoryItem(data.history.length, data.guess, data.a, data.b);
+                
+                // Update Deduction Panel
+                updateDeductionUI(data.deduction);
+                
+                if (data.won) {
+                    gameActive = false;
+                    winSecretCode.innerText = data.secret;
+                    winTries.innerText = data.history.length;
+                    winOverlay.classList.add("active");
+                    playSound('win');
+                } else {
+                    playSound('success');
+                    currentGuess = "";
+                    updateInputBoxes();
+                    analyzeCurrentInput();
+                }
+            } catch (err) {
+                alert(err);
+            }
+        }
+
+        // Add visual item to history column
+        function addHistoryItem(turn, guess, a, b) {
+            historyEmpty.style.display = "none";
+            
+            const div = document.createElement("div");
+            div.className = "history-item";
+            div.innerHTML = `
+                <div class="history-num">${turn}</div>
+                <div class="history-guess">${guess}</div>
+                <div class="history-result">
+                    <span class="badge-ab badge-a">${a}A</span>
+                    <span class="badge-ab badge-b">${b}B</span>
+                </div>
+            `;
+            
+            historyList.appendChild(div);
+            historyList.scrollTop = historyList.scrollHeight;
+        }
+
+        // Start a fresh game session
+        async function startNewGame() {
+            try {
+                const data = await invoke("start_game", { digits: selectedDigits });
+                
+                // Initialize parameters
+                currentGuess = "";
+                gameActive = true;
+                winOverlay.classList.remove("active");
+                
+                // Reset UI elements
+                historyList.innerHTML = "";
+                historyList.appendChild(historyEmpty);
+                historyEmpty.style.display = "block";
+                
+                // Difficulty display label
+                document.getElementById("difficulty-indicator").innerText = `模式：${selectedDigits} 位數 (數字 ${selectedDigits === 3 ? '1-9' : '0-9'})`;
+                
+                updateInputBoxes();
+                updateDeductionUI(data.deduction);
+                
+                detectivePanel.className = "detective-panel info";
+                detectiveAvatar.innerText = "🦉";
+                detectiveBubble.innerHTML = `遊戲開始囉！神秘的 ${selectedDigits} 位數已鎖定。\n請輸入 ${selectedDigits} 個不重複的數字來猜測密碼。`;
+                btnSubmit.disabled = true;
+                
+                hiddenInput.value = "";
+                hiddenInput.focus();
+                
+                playSound('success');
+            } catch (err) {
+                console.error("Failed to start game:", err);
+            }
+        }
+
+        // Visual updates for input boxes
+        function updateInputBoxes() {
+            digitBoxes.forEach((box, idx) => {
+                const val = currentGuess[idx];
+                if (val !== undefined) {
+                    box.innerText = val;
+                    box.classList.add("filled");
+                    box.classList.remove("active");
+                } else {
+                    box.innerText = "";
+                    box.classList.remove("filled");
+                    if (currentGuess.length === idx) {
+                        box.classList.add("active");
+                    } else {
+                        box.classList.remove("active");
+                    }
+                }
+            });
+        }
+
+        // Handle inputs
+        function appendDigit(digit) {
+            if (currentGuess.length >= selectedDigits) return;
+            
+            // Guard: digit must be in the active pool
+            if (!selectedPool.includes(digit)) {
+                playSound('warning');
+                return;
+            }
+            
+            // Guard: no duplicate digits
+            if (currentGuess.includes(digit)) {
+                playSound('warning');
+                return;
+            }
+            
+            playSound('click');
+            currentGuess += digit;
+            updateInputBoxes();
+            analyzeCurrentInput();
+        }
+
+        function removeLastDigit() {
+            if (currentGuess.length === 0) return;
+            playSound('click');
+            currentGuess = currentGuess.slice(0, -1);
+            updateInputBoxes();
+            analyzeCurrentInput();
+        }
+
+        function clearInput() {
+            if (currentGuess.length === 0) return;
+            playSound('click');
+            currentGuess = "";
+            updateInputBoxes();
+            analyzeCurrentInput();
+        }
+
+        // Keyboard Listener
+        document.addEventListener("keydown", (e) => {
+            if (!gameActive) return;
+            if (winOverlay.classList.contains("active")) return;
+            
+            const key = e.key;
+            if (key >= '0' && key <= '9') {
+                appendDigit(key);
+            } else if (key === 'Backspace') {
+                removeLastDigit();
+            } else if (key === 'Escape') {
+                clearInput();
+            } else if (key === 'Enter') {
+                if (currentGuess.length === selectedDigits && !btnSubmit.disabled) {
+                    submitGuess();
+                }
+            }
+        });
+
+        // Keypad buttons
+        document.querySelectorAll(".num-key").forEach(button => {
+            button.addEventListener("click", () => {
+                const val = button.getAttribute("data-val");
+                appendDigit(val);
+            });
+        });
+
+        document.getElementById("key-clear").addEventListener("click", clearInput);
+        document.getElementById("key-delete").addEventListener("click", removeLastDigit);
+        btnSubmit.addEventListener("click", submitGuess);
+        btnNewGame.addEventListener("click", startNewGame);
+        btnWinRestart.addEventListener("click", startNewGame);
+        btnBack.addEventListener("click", goBackToSelection);
+
+        document.querySelector(".guess-input-container").addEventListener("click", () => {
+            hiddenInput.focus();
+        });
+
+        audioToggle.addEventListener("click", () => {
+            audioEnabled = !audioEnabled;
+            audioToggle.innerText = audioEnabled ? "🔊" : "🔇";
+            audioToggle.style.borderColor = audioEnabled ? "#dfe6e9" : "#e17055";
+        });
+
+    </script>
+</body>
+</html>

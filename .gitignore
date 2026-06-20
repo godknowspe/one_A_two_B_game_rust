@@ -1,0 +1,8 @@
+# Rust build artifacts
+src-tauri/target/
+
+# OS/IDE configs
+.DS_Store
+.vscode/
+.idea/
+*.rs.bk
